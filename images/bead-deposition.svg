@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 380" font-family="system-ui, -apple-system, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrowGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#768390"/>
+    </marker>
+  </defs>
+
+  <!-- earlier layers -->
+  <rect x="60" y="310" width="520" height="40" fill="#768390" opacity="0.18"/>
+  <text x="68" y="334" fill="#768390" font-size="13">earlier layers</text>
+
+  <!-- previous layer -->
+  <rect x="60" y="270" width="520" height="40" fill="#768390" opacity="0.35"/>
+  <text x="68" y="294" fill="#768390" font-size="13">previous layer</text>
+
+  <!-- freshly deposited bead -->
+  <path d="M 60,230 L 356,230 C 372,232 372,268 356,270 L 60,270 Z"
+        fill="#f0883e" opacity="0.85" stroke="#b95f18" stroke-width="1.5"/>
+  <text x="120" y="218" fill="#d9711c" font-size="13">freshly deposited bead</text>
+
+  <!-- nozzle -->
+  <rect x="330" y="60" width="60" height="50" fill="#768390" opacity="0.55" stroke="#768390"/>
+  <polygon points="330,110 390,110 372,205 348,205" fill="#768390" opacity="0.55" stroke="#768390"/>
+  <rect x="348" y="205" width="24" height="25" fill="#768390" opacity="0.55" stroke="#768390"/>
+
+  <!-- print direction -->
+  <line x1="398" y1="85" x2="468" y2="85" stroke="#768390" stroke-width="2" marker-end="url(#arrowGray)"/>
+  <text x="398" y="72" fill="#768390" font-size="13">print direction</text>
+
+  <!-- Z guide lines -->
+  <line x1="40" y1="230" x2="640" y2="230" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <line x1="40" y1="270" x2="640" y2="270" stroke="#58a6ff" stroke-width="1.5" stroke-dasharray="6 4"/>
+  <text x="402" y="222" fill="#58a6ff" font-size="14">Z — nozzle tip = top of bead</text>
+  <text x="402" y="262" fill="#58a6ff" font-size="14">Z − lineHeight — bead bottom</text>
+
+  <!-- lineHeight bracket -->
+  <text x="10" y="222" fill="#768390" font-size="13">lineHeight</text>
+  <line x1="48" y1="233" x2="48" y2="267" stroke="#768390" stroke-width="1.5"
+        marker-start="url(#arrowGray)" marker-end="url(#arrowGray)"/>
+</svg>

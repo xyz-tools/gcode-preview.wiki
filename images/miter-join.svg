@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" font-family="system-ui, -apple-system, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrowBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#58a6ff"/>
+    </marker>
+    <marker id="arrowGold" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#d29922"/>
+    </marker>
+  </defs>
+
+  <!-- tube bands (top view), meeting exactly on the shared ring plane -->
+  <polygon points="100,210 310,210 330,270 100,270" fill="#f0883e" opacity="0.2" stroke="#f0883e" stroke-opacity="0.6"/>
+  <polygon points="310,210 462,96 498,144 330,270" fill="#f0883e" opacity="0.2" stroke="#f0883e" stroke-opacity="0.6"/>
+
+  <!-- path centerline -->
+  <polyline points="100,240 320,240 480,120" fill="none" stroke="#768390" stroke-width="2"/>
+  <circle cx="100" cy="240" r="3.5" fill="#768390"/>
+  <circle cx="320" cy="240" r="4.5" fill="#d29922"/>
+  <circle cx="480" cy="120" r="3.5" fill="#768390"/>
+  <text x="88" y="264" fill="#768390" font-size="13">P(i−1)</text>
+  <text x="278" y="258" fill="#d29922" font-size="13">P(i)</text>
+  <text x="488" y="114" fill="#768390" font-size="13">P(i+1)</text>
+
+  <!-- shared ring plane -->
+  <line x1="291.5" y1="154.6" x2="348.5" y2="325.4" stroke="#f778ba" stroke-width="2" stroke-dasharray="6 4"/>
+  <circle cx="310" cy="210" r="3.5" fill="#f778ba"/>
+  <circle cx="330" cy="270" r="3.5" fill="#f778ba"/>
+  <text x="285" y="140" text-anchor="end" fill="#f778ba" font-size="14">shared ring plane (⊥ t)</text>
+
+  <!-- direction arrows -->
+  <line x1="230" y1="240" x2="300" y2="240" stroke="#58a6ff" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="212" y="226" fill="#58a6ff" font-size="13">incoming dir</text>
+  <line x1="336" y1="228" x2="388" y2="189" stroke="#58a6ff" stroke-width="2.5" marker-end="url(#arrowBlue)"/>
+  <text x="396" y="184" fill="#58a6ff" font-size="13">outgoing dir</text>
+  <line x1="320" y1="240" x2="412" y2="209" stroke="#d29922" stroke-width="2.5" marker-end="url(#arrowGold)"/>
+  <text x="420" y="216" fill="#d29922" font-size="14">bisector tangent t</text>
+
+  <text x="60" y="358" fill="#768390" font-size="13">One ring, placed in the bisector plane, is shared by both segments — a watertight miter join.</text>
+</svg>

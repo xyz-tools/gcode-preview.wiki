@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 330" font-family="system-ui, -apple-system, sans-serif" font-size="15">
+  <defs>
+    <marker id="arrowGray2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#768390"/>
+    </marker>
+  </defs>
+
+  <!-- panel titles -->
+  <text x="180" y="42" text-anchor="middle" fill="#768390" font-weight="600">Real deposited bead</text>
+  <text x="560" y="42" text-anchor="middle" fill="#768390" font-weight="600">ExtrusionGeometry: 4-segment diamond</text>
+
+  <!-- left: real bead cross-section -->
+  <path d="M 100,130 L 260,130 C 315,130 315,210 260,210 L 100,210 C 45,210 45,130 100,130 Z"
+        fill="#f0883e" opacity="0.35" stroke="#f0883e" stroke-width="2"/>
+  <line x1="60" y1="230" x2="300" y2="230" stroke="#768390" stroke-width="1.5"
+        marker-start="url(#arrowGray2)" marker-end="url(#arrowGray2)"/>
+  <text x="180" y="252" text-anchor="middle" fill="#768390" font-size="13">≈ lineWidth (e.g. 0.6 mm)</text>
+  <line x1="320" y1="132" x2="320" y2="208" stroke="#768390" stroke-width="1.5"
+        marker-start="url(#arrowGray2)" marker-end="url(#arrowGray2)"/>
+  <text x="320" y="118" text-anchor="middle" fill="#768390" font-size="13">≈ lineHeight (e.g. 0.2 mm)</text>
+  <text x="180" y="300" text-anchor="middle" fill="#768390" font-size="13">molten plastic squashed between nozzle and layer below</text>
+
+  <!-- right: ghost of real bead for comparison -->
+  <path d="M 480,130 L 640,130 C 695,130 695,210 640,210 L 480,210 C 425,210 425,130 480,130 Z"
+        fill="none" stroke="#768390" stroke-width="1.5" stroke-dasharray="4 4" opacity="0.6"/>
+
+  <!-- right: diamond -->
+  <line x1="440" y1="170" x2="680" y2="170" stroke="#768390" stroke-width="1" stroke-dasharray="3 3"/>
+  <line x1="560" y1="130" x2="560" y2="210" stroke="#768390" stroke-width="1" stroke-dasharray="3 3"/>
+  <polygon points="560,130 680,170 560,210 440,170" fill="#58a6ff" opacity="0.25" stroke="#58a6ff" stroke-width="2"/>
+  <circle cx="560" cy="130" r="4" fill="#58a6ff"/>
+  <circle cx="680" cy="170" r="4" fill="#58a6ff"/>
+  <circle cx="560" cy="210" r="4" fill="#58a6ff"/>
+  <circle cx="440" cy="170" r="4" fill="#58a6ff"/>
+
+  <!-- seam annotation -->
+  <circle cx="560" cy="130" r="8" fill="none" stroke="#f778ba" stroke-width="1.5"/>
+  <text x="560" y="100" text-anchor="middle" fill="#f778ba" font-size="13">seam vertex (j = 0 and j = 4)</text>
+  <line x1="560" y1="106" x2="560" y2="119" stroke="#f778ba" stroke-width="1"/>
+
+  <!-- diagonal labels -->
+  <line x1="440" y1="250" x2="680" y2="250" stroke="#768390" stroke-width="1.5"
+        marker-start="url(#arrowGray2)" marker-end="url(#arrowGray2)"/>
+  <text x="560" y="272" text-anchor="middle" fill="#768390" font-size="13">lineWidth (horizontal diagonal)</text>
+  <line x1="700" y1="132" x2="700" y2="208" stroke="#768390" stroke-width="1.5"
+        marker-start="url(#arrowGray2)" marker-end="url(#arrowGray2)"/>
+  <text x="708" y="174" fill="#768390" font-size="13">lineHeight</text>
+
+  <text x="560" y="300" text-anchor="middle" fill="#768390" font-size="13">dashed outline: real bead shape for comparison</text>
+</svg>
