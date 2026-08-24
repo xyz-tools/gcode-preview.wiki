@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 370" font-family="system-ui, -apple-system, sans-serif" font-size="15">
+  <defs>
+    <marker id="dcGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#768390"/>
+    </marker>
+  </defs>
+
+  <!-- titles -->
+  <text x="230" y="42" text-anchor="middle" fill="#768390" font-weight="600">One object per path (naive)</text>
+  <text x="670" y="42" text-anchor="middle" fill="#768390" font-weight="600">Batched (gcode-preview)</text>
+  <line x1="450" y1="30" x2="450" y2="340" stroke="#768390" stroke-width="1" opacity="0.3"/>
+
+  <!-- left: grid of tiny meshes -->
+  <g fill="#58a6ff" opacity="0.18">
+    <rect x="60" y="80" width="40" height="22" rx="3"/><rect x="110" y="80" width="40" height="22" rx="3"/><rect x="160" y="80" width="40" height="22" rx="3"/><rect x="210" y="80" width="40" height="22" rx="3"/><rect x="260" y="80" width="40" height="22" rx="3"/><rect x="310" y="80" width="40" height="22" rx="3"/>
+    <rect x="60" y="112" width="40" height="22" rx="3"/><rect x="110" y="112" width="40" height="22" rx="3"/><rect x="160" y="112" width="40" height="22" rx="3"/><rect x="210" y="112" width="40" height="22" rx="3"/><rect x="260" y="112" width="40" height="22" rx="3"/><rect x="310" y="112" width="40" height="22" rx="3"/>
+    <rect x="60" y="144" width="40" height="22" rx="3"/><rect x="110" y="144" width="40" height="22" rx="3"/><rect x="160" y="144" width="40" height="22" rx="3"/><rect x="210" y="144" width="40" height="22" rx="3"/><rect x="260" y="144" width="40" height="22" rx="3"/><rect x="310" y="144" width="40" height="22" rx="3"/>
+    <rect x="60" y="176" width="40" height="22" rx="3"/><rect x="110" y="176" width="40" height="22" rx="3"/><rect x="160" y="176" width="40" height="22" rx="3"/><rect x="210" y="176" width="40" height="22" rx="3"/><rect x="260" y="176" width="40" height="22" rx="3"/><rect x="310" y="176" width="40" height="22" rx="3"/>
+  </g>
+  <text x="205" y="220" text-anchor="middle" fill="#768390" font-size="12.5">… one Mesh per Path, thousands of them</text>
+
+  <line x1="205" y1="230" x2="205" y2="258" stroke="#768390" stroke-width="2" marker-end="url(#dcGray)"/>
+  <rect x="95" y="262" width="220" height="52" rx="8" fill="#f778ba" opacity="0.12"/>
+  <rect x="95" y="262" width="220" height="52" rx="8" fill="none" stroke="#f778ba" stroke-width="1.5"/>
+  <text x="205" y="284" text-anchor="middle" fill="#f778ba" font-weight="600" font-size="14">10,000s of draw calls / frame</text>
+  <text x="205" y="304" text-anchor="middle" fill="#768390" font-size="12">CPU submits, GPU starves</text>
+
+  <!-- right: chips flowing into per-tool batches -->
+  <g>
+    <rect x="500" y="80" width="40" height="22" rx="3" fill="#58a6ff" opacity="0.18"/>
+    <rect x="500" y="110" width="40" height="22" rx="3" fill="#58a6ff" opacity="0.18"/>
+    <rect x="500" y="140" width="40" height="22" rx="3" fill="#58a6ff" opacity="0.18"/>
+    <rect x="500" y="180" width="40" height="22" rx="3" fill="#d29922" opacity="0.2"/>
+    <rect x="500" y="210" width="40" height="22" rx="3" fill="#d29922" opacity="0.2"/>
+  </g>
+  <line x1="544" y1="91" x2="614" y2="105" stroke="#768390" stroke-width="1.2" marker-end="url(#dcGray)"/>
+  <line x1="544" y1="121" x2="614" y2="115" stroke="#768390" stroke-width="1.2" marker-end="url(#dcGray)"/>
+  <line x1="544" y1="151" x2="614" y2="125" stroke="#768390" stroke-width="1.2" marker-end="url(#dcGray)"/>
+  <line x1="544" y1="191" x2="614" y2="196" stroke="#768390" stroke-width="1.2" marker-end="url(#dcGray)"/>
+  <line x1="544" y1="221" x2="614" y2="206" stroke="#768390" stroke-width="1.2" marker-end="url(#dcGray)"/>
+
+  <rect x="618" y="80" width="230" height="66" rx="8" fill="#58a6ff" opacity="0.12"/>
+  <rect x="618" y="80" width="230" height="66" rx="8" fill="none" stroke="#58a6ff" stroke-width="1.5"/>
+  <text x="733" y="107" text-anchor="middle" fill="#768390" font-weight="600" font-size="14">BatchedMesh — tool T0</text>
+  <text x="733" y="129" text-anchor="middle" fill="#768390" font-size="12">all T0 tube geometries, one material</text>
+
+  <rect x="618" y="170" width="230" height="60" rx="8" fill="#d29922" opacity="0.12"/>
+  <rect x="618" y="170" width="230" height="60" rx="8" fill="none" stroke="#d29922" stroke-width="1.5"/>
+  <text x="733" y="196" text-anchor="middle" fill="#768390" font-weight="600" font-size="14">BatchedMesh — tool T1</text>
+  <text x="733" y="216" text-anchor="middle" fill="#768390" font-size="12">all T1 tube geometries, one material</text>
+
+  <line x1="733" y1="238" x2="733" y2="258" stroke="#768390" stroke-width="2" marker-end="url(#dcGray)"/>
+  <rect x="623" y="262" width="220" height="52" rx="8" fill="#3fb950" opacity="0.12"/>
+  <rect x="623" y="262" width="220" height="52" rx="8" fill="none" stroke="#3fb950" stroke-width="1.5"/>
+  <text x="733" y="284" text-anchor="middle" fill="#3fb950" font-weight="600" font-size="14">~1 draw call per tool</text>
+  <text x="733" y="304" text-anchor="middle" fill="#768390" font-size="12">one big buffer, minimal overhead</text>
+
+  <text x="450" y="352" text-anchor="middle" fill="#768390" font-size="12.5">Same triangles either way — what changes is how many times the CPU has to ask the GPU to draw.</text>
+</svg>
