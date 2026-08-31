@@ -1,5 +1,3 @@
-# Upgrading from 2.x to 3.0
-
 gcode-preview 3.0 restructures the library around a small, pinned public API. This page walks through every change you may hit coming from 2.x, with before/after snippets for the common patterns.
 
 > **Status:** 3.0 is currently in prerelease (`3.0.0-alpha.5`). Details may still shift before the final release; this page tracks the latest alpha.
