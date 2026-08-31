@@ -4,6 +4,26 @@ gcode-preview 3.0 restructures the library around a small, pinned public API. Th
 
 > **Status:** 3.0 is currently in prerelease (`3.0.0-alpha.5`). Details may still shift before the final release; this page tracks the latest alpha.
 
+## All breaking changes at a glance
+
+Each item links to the section that shows how to migrate.
+
+- `init()` factory and the `WebGLPreview` export are removed → [Creating a preview](#creating-a-preview)
+- `canvas` is required; the `targetId` option is removed → [Creating a preview](#creating-a-preview)
+- `processGCode()` is now async and renders progressively → [Loading G-code is now async](#loading-g-code-is-now-async)
+- State accumulates across loads; call `clear()` before a new file → [Loading G-code is now async](#loading-g-code-is-now-async)
+- All render settings and three.js objects moved to `preview.sceneManager` → [Render settings moved to sceneManager](#render-settings-moved-to-scenemanager)
+- Options `toolColors` and `nonTravelMoves` are removed; `allowDragNDrop` is now `droppable`, `debug` is now `devMode` → [Removed and renamed options](#removed-and-renamed-options)
+- `parseGCode()` returns `{ metadata, commands }`; layers moved to `job.layers` with a new shape → [Reading layers, state, and parse results](#reading-layers-state-and-parse-results)
+- `state.x/y/z` can be `undefined` before homing; `t` is now `tool`; `setInches()` is replaced by `state.units` → [Reading layers, state, and parse results](#reading-layers-state-and-parse-results)
+- `parser.lines` is empty unless you pass `keepLines: true` → [Reading layers, state, and parse results](#reading-layers-state-and-parse-results)
+- The build volume is a live object, and invalid dimensions clamp instead of throwing → [Build volume](#build-volume)
+- Canvas screenshots need a fresh render: `preserveDrawingBuffer` is now `false` → [Rendering behavior to be aware of](#rendering-behavior-to-be-aware-of)
+- The camera position persists in `localStorage` and can override `initialCameraPosition` → [Rendering behavior to be aware of](#rendering-behavior-to-be-aware-of)
+- The model is no longer re-centered on the build volume → [Rendering behavior to be aware of](#rendering-behavior-to-be-aware-of)
+- three.js r166 through r185 is required (was r159) → [Environment requirements](#environment-requirements)
+- Low-level geometry methods like `renderLayer` and `addLineSegment` are no longer public → [Removed methods](#removed-methods-if-you-were-reaching-deep)
+
 ## The big picture
 
 Three changes drive almost every migration step.
