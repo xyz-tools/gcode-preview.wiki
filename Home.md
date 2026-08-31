@@ -16,6 +16,10 @@ How extrusion paths become bead-shaped 3D meshes. Cross-sections, miter joins, c
 
 Why the renderer stays fast. One merged mesh per tool color, the vertex-packing trick with its measured receipts, and how batching plays with progressive rendering.
 
+## [Upgrading from 2.x to 3.0](Upgrading-from-2.x-to-3.0)
+
+Moving an existing integration to 3.0. Every breaking change with before and after snippets: the new constructor, the async progressive renderer, and where all the settings moved.
+
 ---
 
 Looking for usage docs instead? See the [README](https://github.com/xyz-tools/gcode-preview#readme) and the [API reference](https://gcode-preview.web.app/docs).

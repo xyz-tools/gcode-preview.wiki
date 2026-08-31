@@ -1,0 +1,151 @@
+# Upgrading from 2.x to 3.0
+
+gcode-preview 3.0 restructures the library around a small, pinned public API. This page walks through every change you may hit coming from 2.x, with before/after snippets for the common patterns.
+
+> **Status:** 3.0 is currently in prerelease (`3.0.0-alpha.5`). Details may still shift before the final release; this page tracks the latest alpha.
+
+## The big picture
+
+Three changes drive almost every migration step.
+
+First, the old `WebGLPreview` class was split in two. `GCodePreview` orchestrates parsing, streaming, and the job; `SceneManager` owns everything visual. Constructor options are spelled the same as before, but changing a render setting *after* construction now goes through `preview.sceneManager`.
+
+Second, rendering is progressive and asynchronous by default. `processGCode()` returns a promise and reveals the model layer by layer, and `processGCodeStream()` can draw a file live while it downloads.
+
+Third, the public surface is now pinned by tests to exactly five exports: `GCodePreview`, `SceneManager`, `Parser`, `Job`, and `GCodeCommand`. Internal helpers that leaked out of 2.x (like `renderLayer` or `addLineSegment`) are gone from the surface.
+
+## Creating a preview
+
+The `init()` factory and the `WebGLPreview` export are gone. Use a named import and the constructor:
+
+```js
+// 2.x
+import * as GCodePreview from 'gcode-preview';
+const preview = GCodePreview.init({
+  canvas: document.querySelector('canvas'),
+  extrusionColor: 'hotpink'
+});
+
+// 3.0
+import { GCodePreview } from 'gcode-preview';
+const preview = new GCodePreview({
+  canvas: document.querySelector('canvas'),
+  extrusionColor: 'hotpink'
+});
+```
+
+`canvas` is now required. The deprecated `targetId` option was removed.
+
+## Loading G-code is now async
+
+`processGCode()` returns a `Promise<void>` that resolves when the progressive render animation completes. State also accumulates across calls now, so call `clear()` before loading a new file:
+
+```js
+// 2.x
+preview.processGCode(gcode);
+
+// 3.0
+preview.clear();
+await preview.processGCode(gcode);
+```
+
+To render a file live as it downloads, stream it instead:
+
+```js
+const stream = (await fetch(url)).body.pipeThrough(new TextDecoderStream());
+await preview.processGCodeStream(stream);
+```
+
+Two optional callbacks fire during streaming: `preview.onJobUpdated = (job) => ...` as commands fold in, and `preview.onStreamEnd = () => ...` when the stream finishes. The `liveRenderInterval` option (default 250 ms) throttles how often the live view redraws.
+
+## Render settings moved to `sceneManager`
+
+Everything visual that used to live directly on the preview object (colors, `renderTubes`, `lineWidth`, `buildVolume`, `scene`, `camera`, `controls`, `render()`, `resize()`, and friends) is now on `preview.sceneManager`:
+
+```js
+// 2.x
+preview.extrusionColor = ['#ff0000', '#00ff00'];
+preview.renderTubes = true;
+preview.topLayerColor = '#40BFBF';
+preview.render();
+
+// 3.0
+preview.sceneManager.extrusionColor = ['#ff0000', '#00ff00'];
+preview.sceneManager.renderTubes = true;
+preview.sceneManager.topLayerColor = '#40BFBF';
+preview.sceneManager.render();
+```
+
+`processGCode()`, `clear()`, `dispose()`, `parser`, `job`, and `devMode` stay on the preview itself.
+
+## Removed and renamed options
+
+| 2.x | 3.0 |
+|---|---|
+| `targetId` | Removed. Pass `canvas`. |
+| `allowDragNDrop` | Renamed to `droppable`. |
+| `debug` | Replaced by `devMode` (boolean or `DevModeOptions`). |
+| `toolColors` | Removed. Pass an array to `extrusionColor`; the index is the tool number. |
+| `nonTravelMoves` | Removed. The interpreter now classifies moves itself. |
+| `buildVolume: {x, y, z}` | Same shape, plus an optional `smallGrid` flag. |
+
+In `DevModeOptions`, the `renderer` panel key was renamed to `sceneManager`.
+
+## Reading layers, state, and parse results
+
+Parsed data moved from the parser and preview onto the `Job`:
+
+```js
+// 2.x
+preview.parser.layers.length;
+preview.layers;
+
+// 3.0
+preview.countLayers;        // shortcut
+preview.job.layers;         // full data: { z, height, paths }
+```
+
+`parseGCode()` now returns `{ metadata, commands }` instead of `{ layers, metadata }`. Layer objects changed shape too: `{ layer, commands, lineNumber, height }` became `{ z, height, paths }`.
+
+Printer state is on `preview.job.state`, and position is modeled honestly now: `x`, `y`, and `z` are `undefined` until the printer is homed or positioned, with a new `isHomed` flag to check. The `t` field was renamed to `tool`, and a `units` field (`'mm'` or `'in'`) replaces the old `setInches()` method.
+
+Raw source lines are no longer kept by default. Pass `keepLines: true` if you read `parser.lines`; `parser.lineCount` still counts either way. Thumbnails are unchanged: `preview.parser.metadata.thumbnails['220x124']` works as before.
+
+## Build volume
+
+The build volume is now a live object. Assigning to its dimensions redraws it, and assigning a plain object (or `undefined`) to the property swaps or removes it:
+
+```js
+preview.sceneManager.buildVolume.x = 220;       // redraws automatically
+preview.sceneManager.buildVolume = undefined;   // hide it
+```
+
+Invalid dimensions no longer throw. Negative values clamp to zero, and a volume with a zero footprint simply isn't drawn.
+
+## Rendering behavior to be aware of
+
+A few differences will show up on screen or in integrations even when your code compiles fine.
+
+**Screenshots.** The WebGL context is created with `preserveDrawingBuffer: false` (it was `true` in 2.x). If you capture the canvas with `toDataURL()`, render a frame first in the same tick.
+
+**Camera persistence.** The camera position is saved to `localStorage` and restored on load, so a returning user's saved camera can override `initialCameraPosition`. Use `sceneManager.clearCamera()` to reset.
+
+**Gradient and highlight colors.** The bottom-to-top brightness gradient is back (it briefly disappeared in early alphas), implemented as a grayscale vertex-color multiplier. It applies to line rendering by default and stays off for tubes and single-layer mode, matching 2.x. `topLayerColor` and `lastSegmentColor` work again as overlay draws; set them to `undefined` to turn them off.
+
+**Model placement.** 2.x re-centered the geometry on the build volume. 3.0 keeps the model at its real G-code coordinates and aims the orbit controls at the volume center instead, so the exact framing differs from 2.x.
+
+**Parser correctness.** Retracting arc moves are now classified as travel, non-moving `G0`/`G1` commands are skipped, arc Z interpolation was fixed, and non-finite coordinates are rejected at the parser boundary. Non-planar files no longer throw: the job sets `isPlanar` to `false`, disables layer indexing, and logs a warning.
+
+## Environment requirements
+
+three.js support moved from `^0.159.0` to `>=0.166.0 <0.186.0` (r166 through r185). `lil-gui` moved to `^0.20.0`, and Node 22 is supported.
+
+The package ships as an ES module. The UMD bundle is still produced but deprecated, and may be dropped in a future release.
+
+## Removed methods, if you were reaching deep
+
+These 2.x members are no longer public. Geometry building is internal now, handled by the objects manager:
+
+`renderLayer`, `doRenderExtrusion`, `drawBuildVolume`, `setInches`, `addLineSegment`, `addArcSegment`, `addLine`, `addTubeLine`, `addThickLine`, `maxLayerIndex`, `minLayerIndex`, `currentToolColor`, `inches`.
+
+If you depended on one of these for something the new API can't do, please [open an issue](https://github.com/xyz-tools/gcode-preview/issues). The pinned API is intentionally small, and real use cases are how it grows.
