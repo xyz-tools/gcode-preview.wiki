@@ -9,7 +9,7 @@ gcode-preview takes a G-code file — the plain-text move-by-move instructions a
 | Stage | File | Consumes | Produces |
 |---|---|---|---|
 | `GCodePreview` | `src/gcode-preview.ts` | your G-code (string or stream) | a populated `Job` + a drawn scene |
-| `Parser` | `src/gcode-parser.ts` | raw text | `GCodeCommand[]` + thumbnail metadata |
+| `Parser` | `src/parser/gcode-parser.ts` | raw text | `GCodeCommand[]` + thumbnail metadata |
 | `Interpreter` | `src/interpreter.ts` | `GCodeCommand[]` | `Path` polylines inside a `Job` |
 | `Job` / `Path` | `src/job.ts`, `src/path.ts` | paths as they finish | indexed layers, tool buckets, bounding box |
 | `ObjectsManager` | `src/objects-manager.ts` | `Path[]` | `LineSegments2` / `BatchedMesh` objects |
@@ -35,9 +35,9 @@ A hand-rolled, single-pass tokenizer (no regex) walks each line and produces `GC
 
 ### Interpreter — commands to geometry-ready paths
 
-The interpreter executes commands against a `Job`, tracking printer state (position, tool, units) and appending points to the current `Path`. Dispatch is by method name: `this[command.gcode]` — so supporting a new command means adding a method (`g0`/`g1` moves, `g2`/`g3` arcs, `g20`/`g21` units, `g28` home, `t0`–`t7` tool select; unknown commands are skipped).
+The interpreter executes commands against a `Job`, tracking printer state (position, tool, units) and appending points to the current `Path`. Dispatch is a handler registry: a `Map` from lowercase gcode (`g1`, `t0`) to a handler function, each living in its own module under `src/interpreter/commands/` (`linear-move`, `arc-move`, `home`, `set-units`, `select-tool`). Supporting a new command means writing a handler module and registering it in the map (`g0`/`g1` moves, `g2`/`g3` arcs, `g20`/`g21` units, `g28` home, `t0`–`t7` tool select; unknown commands are skipped).
 
-The central decision happens per move: **`e > 0` means extrusion, anything else is travel**. Whenever a move's type differs from the current path's, the path is finished and a new one starts — so a `Path` is always a run of same-type moves, which is exactly the granularity the renderer wants. `G2`/`G3` arcs don't survive as curves: the interpreter flattens them into small line segments (~0.5 mm each) right here, so everything downstream deals only in polylines.
+The central decision happens per move: **`e > 0` means extrusion, anything else is travel**. Whenever a move's type differs from the current path's, the path is finished and a new one starts — so a `Path` is always a run of same-type moves, which is exactly the granularity the renderer wants. `G2`/`G3` arcs don't survive as curves: a dedicated `ArcTessellator` (`src/arc-tessellator.ts`) flattens them into short chords right here, choosing the segment count so no chord deviates more than 0.05 mm from the true arc (configurable via the interpreter's `arcChordTolerance` option), so everything downstream deals only in polylines.
 
 Un-homed axes are assumed to be at 0 (files that never issue `G28`/absolute positioning still render), and only *extrusion* points grow the bounding box — travel moves can wander far outside the printed object.
 
@@ -89,8 +89,8 @@ Both modes agree on physical placement: G-code Z is the *top* of the deposited b
 ## Where to read next
 
 - **[How tube geometry works](How-tube-geometry-works)** — the math of turning polylines into bead-shaped meshes: cross-sections, miter joins, frames, buffers, and contributor advice.
-- **Arc flattening (G2/G3)** — `src/interpreter.ts`, method `g2` (wiki page planned).
+- **Arc tessellation (G2/G3)** — `src/arc-tessellator.ts` and `src/interpreter/commands/arc-move.ts` (wiki page planned).
 - **Layer detection and the self-pruning indexers** — `src/indexers.ts` (wiki page planned).
-- **Parsing and streaming** — `src/gcode-parser.ts`, `src/helpers/split-chunk.ts` (wiki page planned).
+- **Parsing and streaming** — `src/parser/gcode-parser.ts`, `src/helpers/split-chunk.ts` (wiki page planned).
 - **API reference** — [gcode-preview.web.app/docs](https://gcode-preview.web.app/docs) (TypeDoc, generated from source).
 - **Usage and quick start** — the [README](https://github.com/xyz-tools/gcode-preview#readme).
