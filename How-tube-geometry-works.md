@@ -1,5 +1,3 @@
-# How tube geometry works
-
 When *render tubes* is enabled, every extrusion path is turned into a solid 3D mesh by `ExtrusionGeometry` (`src/extrusion-geometry.ts`). This page explains the math behind it — and, just as importantly, the 3D-printing physics that motivated each decision: where the nozzle tip is, how molten plastic actually leaves it, and what shape it takes once deposited.
 
 **Where it sits in the pipeline:** the interpreter turns G-code into `Path` objects (polylines of `(x, y, z)` points). `Path.geometry()` hands those points to `ExtrusionGeometry`, which produces a `THREE.BufferGeometry`; the `ObjectsManager` (`src/objects-manager.ts`) then merges all geometries of the same tool color into a single `BatchedMesh`.
