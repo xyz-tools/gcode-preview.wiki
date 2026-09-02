@@ -1,5 +1,3 @@
-# Batching and draw calls
-
 A sliced print is tens of thousands of individual moves. The natural object-oriented rendering — one three.js `Mesh` per `Path` — would be unusably slow, and almost none of that slowness would come from the GPU. This page explains how gcode-preview keeps the object count tiny: one `BatchedMesh` per tool color in tube mode, packed `LineSegments2` buffers in line mode, and the buffer-packing trick with its measured receipts. All of it lives in `src/objects-manager.ts`.
 
 ## Why draw-call count matters
