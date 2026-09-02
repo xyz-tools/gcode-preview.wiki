@@ -89,7 +89,7 @@ Both modes agree on physical placement: G-code Z is the *top* of the deposited b
 ## Where to read next
 
 - **[How tube geometry works](How-tube-geometry-works)** — the math of turning polylines into bead-shaped meshes: cross-sections, miter joins, frames, buffers, and contributor advice.
-- **Arc tessellation (G2/G3)** — `src/arc-tessellator.ts` and `src/interpreter/commands/arc-move.ts` (wiki page planned).
+- **[How G2/G3 arcs work](How-G2-G3-arcs-work)** — R-mode center recovery, chord-tolerance tessellation, helical Z.
 - **Layer detection and the self-pruning indexers** — `src/indexers.ts` (wiki page planned).
 - **Parsing and streaming** — `src/parser/gcode-parser.ts`, `src/helpers/split-chunk.ts` (wiki page planned).
 - **API reference** — [gcode-preview.web.app/docs](https://gcode-preview.web.app/docs) (TypeDoc, generated from source).

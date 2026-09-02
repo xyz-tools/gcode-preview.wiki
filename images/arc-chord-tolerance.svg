@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 410" font-family="system-ui, -apple-system, sans-serif" font-size="15">
+  <defs>
+    <marker id="ctGray" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#768390"/>
+    </marker>
+  </defs>
+
+  <text x="280" y="60" text-anchor="middle" fill="#768390" font-weight="600" font-size="14">The arc becomes chords…</text>
+  <text x="710" y="60" text-anchor="middle" fill="#768390" font-weight="600" font-size="14">…each within the tolerance</text>
+
+  <!-- left: true arc with inscribed chords -->
+  <path d="M 75,196 A 600,600 0 0 1 485,196" fill="none" stroke="#58a6ff" stroke-width="2.5"/>
+  <polyline points="75,196 176,169 280,160 384,169 485,196" fill="none" stroke="#f0883e" stroke-width="1.8"/>
+  <circle cx="75" cy="196" r="4" fill="#f0883e"/>
+  <circle cx="176" cy="169" r="4" fill="#f0883e"/>
+  <circle cx="280" cy="160" r="4" fill="#f0883e"/>
+  <circle cx="384" cy="169" r="4" fill="#f0883e"/>
+  <circle cx="485" cy="196" r="4" fill="#f0883e"/>
+  <text x="280" y="238" text-anchor="middle" fill="#58a6ff" font-size="12.5">true arc</text>
+  <text x="280" y="140" text-anchor="middle" fill="#f0883e" font-size="12.5">emitted polyline</text>
+
+  <!-- right: zoom on one chord -->
+  <path d="M 570,300 Q 710,170 850,300" fill="none" stroke="#58a6ff" stroke-width="2.5"/>
+  <line x1="570" y1="300" x2="850" y2="300" stroke="#f0883e" stroke-width="2"/>
+  <circle cx="570" cy="300" r="4.5" fill="#f0883e"/>
+  <circle cx="850" cy="300" r="4.5" fill="#f0883e"/>
+  <line x1="710" y1="238" x2="710" y2="297" stroke="#768390" stroke-width="1.2" marker-start="url(#ctGray)" marker-end="url(#ctGray)"/>
+  <text x="710" y="222" text-anchor="middle" fill="#768390" font-size="13">sagitta h ≤ tolerance</text>
+
+  <!-- formulas -->
+  <g font-family="ui-monospace, monospace" font-size="13" fill="#768390">
+    <text x="80" y="330">h = r · (1 − cos(t/2))   for an angular step t on radius r</text>
+    <text x="80" y="354">t = 2 · acos(1 − tol/r)  the coarsest step that stays within tol</text>
+    <text x="80" y="378">t ≤ 22.5°                cap: a full circle never gets fewer than 16 segments</text>
+  </g>
+</svg>
