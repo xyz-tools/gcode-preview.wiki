@@ -12,6 +12,10 @@ The full pipeline at a glance. What happens between `processGCode()` and pixels 
 
 How extrusion paths become bead-shaped 3D meshes. Cross-sections, miter joins, coordinate frames, buffer layouts, and advice for contributors touching that math.
 
+## [How G2/G3 arcs work](How-G2-G3-arcs-work)
+
+How circular arc moves become polylines. Recovering the center in R mode, chord-tolerance tessellation, helical Z interpolation, and the guards that keep hostile files from crashing the job.
+
 ## [Batching and draw calls](Batching-and-draw-calls)
 
 Why the renderer stays fast. One merged mesh per tool color, the vertex-packing trick with its measured receipts, and how batching plays with progressive rendering.
