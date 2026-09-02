@@ -1,5 +1,3 @@
-# How G2/G3 arcs work
-
 `G2` (clockwise) and `G3` (counter-clockwise) tell a printer to move along a circular arc instead of a straight line. Firmwares execute them natively, and tools like ArcWelder deliberately rewrite runs of tiny `G1` moves back into arcs to shrink files. gcode-preview has to draw them — but everything downstream of the interpreter ([tube geometry](How-tube-geometry-works), [line packing](Batching-and-draw-calls)) only understands straight segments. So arcs are **tessellated**: converted into a polyline that stays visually faithful to the true curve.
 
 All the math lives in one class, `ArcTessellator` (`src/arc-tessellator.ts`). The G2/G3 command handler (`src/interpreter/commands/arc-move.ts`) is just routing: it resolves the start position, decides travel vs extrusion, and forwards each tessellated point into the current path via an emit callback — a callback rather than a returned array, so arc-heavy files don't allocate a throwaway point object per segment.
