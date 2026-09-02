@@ -1,5 +1,3 @@
-# Adding a G-code command
-
 The interpreter doesn't hardcode its command set. Every supported gcode is an entry in a registry `Map` pointing at a small handler module, and adding a command is a four-file change: write a handler, export it, register it, test it. This page is the end-to-end recipe, plus the conventions that keep handlers consistent.
 
 ## How dispatch works
