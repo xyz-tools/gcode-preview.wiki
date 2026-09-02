@@ -1,5 +1,3 @@
-# Architecture overview: from text file to pixels
-
 gcode-preview takes a G-code file — the plain-text move-by-move instructions a slicer produces for a 3D printer — and turns it into an interactive 3D rendering in a browser canvas. This page is the map: what the pipeline stages are, which file owns what, and where to read next. If you only read one page before touching the code, read this one.
 
 ![Pipeline diagram: the GCodePreview facade orchestrates Parser (text to commands), Interpreter (commands to polyline Paths), Job (paths, state, layers, tool buckets), ObjectsManager (paths to line or tube meshes), and SceneManager (scene, cameras, render loop), ending at the canvas via WebGLRenderer](images/pipeline-overview.svg)
