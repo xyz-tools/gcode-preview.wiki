@@ -6,6 +6,7 @@ gcode-preview 3.0 restructures the library around a small, pinned public API. Th
 
 Each item links to the section that shows how to migrate.
 
+- The UMD bundle/browser global and deep package imports are removed → [Migrating from UMD to ESM](#migrating-from-umd-to-esm)
 - `init()` factory and the `WebGLPreview` export are removed → [Creating a preview](#creating-a-preview)
 - `canvas` is required; the `targetId` option is removed → [Creating a preview](#creating-a-preview)
 - `processGCode()` is now async and renders progressively → [Loading G-code is now async](#loading-g-code-is-now-async)
@@ -158,7 +159,57 @@ A few differences will show up on screen or in integrations even when your code 
 
 three.js support moved from `^0.159.0` to `>=0.166.0 <0.186.0` (r166 through r185). `lil-gui` moved to `^0.20.0`, and Node 22 is supported.
 
-The package ships as an ES module. The UMD bundle is still produced but deprecated, and may be dropped in a future release.
+## Migrating from UMD to ESM
+
+> **3.0 packaging change:** Implemented in [PR #510](https://github.com/xyz-tools/gcode-preview/pull/510), currently awaiting merge. These steps describe the intended 3.0 package; earlier alpha releases may still include UMD.
+
+3.0 is ESM-only. The UMD file `dist/gcode-preview.js` and its `GCodePreview` browser global are removed. Replace classic script tags and global access with module imports.
+
+### With a bundler
+
+Import from the package root and use the constructor:
+
+```js
+import { GCodePreview } from 'gcode-preview';
+
+const preview = new GCodePreview({
+  canvas: document.querySelector('canvas')
+});
+await preview.processGCode('G1 X10 Y10 E1');
+```
+
+Deep package imports such as `gcode-preview/dist/gcode-preview.es.js` are no longer exported. Replace them with `gcode-preview`. The only additional public package path introduced by this packaging change is `gcode-preview/package.json`. CommonJS consumers must use asynchronous `import('gcode-preview')` rather than `require('gcode-preview')`.
+
+### In a browser without a bundler (including CodePen)
+
+Remove the old UMD script and three.js global script. Copy the **entire `dist` directory** from the new package to your site, preserving any chunk subdirectories. Serve a supported three.js ES module build with its accompanying files as well. For example, with the package distribution at `/vendor/gcode-preview/dist/` and the three.js build directory at `/vendor/three/build/`:
+
+```html
+<canvas id="preview" width="800" height="600"></canvas>
+
+<script type="importmap">
+{
+  "imports": {
+    "three": "/vendor/three/build/three.module.js",
+    "gcode-preview": "/vendor/gcode-preview/dist/gcode-preview.es.js"
+  }
+}
+</script>
+<script type="module">
+  import { GCodePreview } from 'gcode-preview';
+
+  const preview = new GCodePreview({
+    canvas: document.querySelector('#preview')
+  });
+  await preview.processGCode('G1 X10 Y10 E1');
+</script>
+```
+
+Put the import map before module scripts. Serve the page over HTTP(S). In CodePen, place the import map and module script in the HTML panel and use absolute HTTPS URLs for hosted files; remove the old UMD URLs from external scripts. Pin those URLs to the package and three.js versions you intend to use.
+
+The direct URL to `dist/gcode-preview.es.js` in this import map is intentional: browser URL loading is distinct from the deep *package imports* blocked by `exports`.
+
+`three` remains a runtime dependency and needs a browser import-map entry. `lil-gui` is bundled into GCode Preview, so remove any separate `lil-gui` script or import-map entry used only by this library. `devMode` still initializes synchronously; no lazy-loading migration is needed.
 
 ## Removed methods, if you were reaching deep
 
