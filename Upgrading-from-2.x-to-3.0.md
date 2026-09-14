@@ -12,7 +12,8 @@ Each item links to the section that shows how to migrate.
 - `processGCode()` is now async and renders progressively → [Loading G-code is now async](#loading-g-code-is-now-async)
 - State accumulates across loads; call `clear()` before a new file → [Loading G-code is now async](#loading-g-code-is-now-async)
 - All render settings and three.js objects moved to `preview.sceneManager` → [Render settings moved to sceneManager](#render-settings-moved-to-scenemanager)
-- Options `toolColors` and `nonTravelMoves` are removed; `allowDragNDrop` is now `droppable`, `debug` is now `devMode` → [Removed and renamed options](#removed-and-renamed-options)
+- Options `toolColors` and `nonTravelMoves` are removed; `allowDragNDrop` is now `droppable` → [Removed and renamed options](#removed-and-renamed-options)
+- The debug GUI, the stats panel and `devMode` are removed → [The debug GUI is gone](#the-debug-gui-is-gone)
 - `parseGCode()` returns `{ metadata, commands }`; layers moved to `job.layers` with a new shape → [Reading layers, state, and parse results](#reading-layers-state-and-parse-results)
 - `state.x/y/z` can be `undefined` before homing; `t` is now `tool`; `setInches()` is replaced by `state.units` → [Reading layers, state, and parse results](#reading-layers-state-and-parse-results)
 - `parser.lines` is empty unless you pass `keepLines: true` → [Reading layers, state, and parse results](#reading-layers-state-and-parse-results)
@@ -95,7 +96,7 @@ preview.sceneManager.topLayerColor = '#40BFBF';
 preview.sceneManager.render();
 ```
 
-`processGCode()`, `clear()`, `dispose()`, `parser`, `job`, and `devMode` stay on the preview itself.
+`processGCode()`, `clear()`, `dispose()`, `parser`, and `job` stay on the preview itself.
 
 ## Removed and renamed options
 
@@ -103,12 +104,31 @@ preview.sceneManager.render();
 |---|---|
 | `targetId` | Removed. Pass `canvas`. |
 | `allowDragNDrop` | Renamed to `droppable`. |
-| `debug` | Replaced by `devMode` (boolean or `DevModeOptions`). |
+| `debug` | Removed, along with the debug GUI it enabled. See below. |
 | `toolColors` | Removed. Pass an array to `extrusionColor`; the index is the tool number. |
 | `nonTravelMoves` | Removed. The interpreter now classifies moves itself. |
 | `buildVolume: {x, y, z}` | Same shape, plus an optional `smallGrid` flag. |
 
-In `DevModeOptions`, the `renderer` panel key was renamed to `sceneManager`.
+## The debug GUI is gone
+
+The `lil-gui` debug panel and the three.js FPS/stats panel are removed, together with the `devMode` option that gated them and the `DevModeOptions` type ([PR #528](https://github.com/xyz-tools/gcode-preview/pull/528)). 2.x called the option `debug`; there is no 3.0 equivalent.
+
+They were debug aids for developing this library rather than something it offers consumers, and keeping them meant the library mutated the host document and bundled `lil-gui` for everyone, enabled or not.
+
+Two practical consequences:
+
+- **`lil-gui` is no longer a dependency of any kind.** Remove any script tag or import-map entry you added for it on this library's behalf.
+- **Nothing is appended to the document any more.** 3.0 touches only the canvas you pass it.
+
+If you want an FPS counter, `SceneManager.onFrameRendered` fires after every rendered frame and can drive your own:
+
+```js
+import Stats from 'three/examples/jsm/libs/stats.module.js';
+
+const stats = new Stats();
+document.body.appendChild(stats.dom);
+preview.sceneManager.onFrameRendered = () => stats.update();
+```
 
 ## Reading layers, state, and parse results
 
@@ -157,7 +177,7 @@ A few differences will show up on screen or in integrations even when your code 
 
 ## Environment requirements
 
-three.js support moved from `^0.159.0` to `>=0.166.0 <0.186.0` (r166 through r185). `lil-gui` moved to `^0.20.0`, and Node 22 is supported.
+three.js support moved from `^0.159.0` to `>=0.166.0 <0.186.0` (r166 through r185). `lil-gui` is no longer used at all, and Node 22 is supported.
 
 ## Migrating from UMD to ESM
 
@@ -209,7 +229,7 @@ Put the import map before module scripts. Serve the page over HTTP(S). In CodePe
 
 The direct URL to `dist/gcode-preview.es.js` in this import map is intentional: browser URL loading is distinct from the deep *package imports* blocked by `exports`.
 
-`three` remains a runtime dependency and needs a browser import-map entry. `lil-gui` is bundled into GCode Preview, so remove any separate `lil-gui` script or import-map entry used only by this library. `devMode` still initializes synchronously; no lazy-loading migration is needed.
+`three` remains a runtime dependency and needs a browser import-map entry. `lil-gui` is not used by 3.0 at all, so remove any `lil-gui` script or import-map entry you added for this library.
 
 ## Removed methods, if you were reaching deep
 
