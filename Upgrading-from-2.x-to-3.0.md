@@ -19,7 +19,7 @@ Each item links to the section that shows how to migrate.
 - `parser.lines` is empty unless you pass `keepLines: true` → [Reading layers, state, and parse results](#reading-layers-state-and-parse-results)
 - The build volume is a live object, and invalid dimensions clamp instead of throwing → [Build volume](#build-volume)
 - Canvas screenshots need a fresh render: `preserveDrawingBuffer` is now `false` → [Rendering behavior to be aware of](#rendering-behavior-to-be-aware-of)
-- The camera position persists in `localStorage` and can override `initialCameraPosition` → [Rendering behavior to be aware of](#rendering-behavior-to-be-aware-of)
+- Alpha only: `saveCamera()`, `loadCamera()` and `clearCamera()` are removed, and the camera is no longer persisted → [Camera persistence is up to the app](#camera-persistence-is-up-to-the-app)
 - The model is no longer re-centered on the build volume → [Rendering behavior to be aware of](#rendering-behavior-to-be-aware-of)
 - three.js r166 through r185 is required (was r159) → [Environment requirements](#environment-requirements)
 - Low-level geometry methods like `renderLayer` and `addLineSegment` are no longer public → [Removed methods](#removed-methods-if-you-were-reaching-deep)
@@ -167,13 +167,48 @@ A few differences will show up on screen or in integrations even when your code 
 
 **Screenshots.** The WebGL context is created with `preserveDrawingBuffer: false` (it was `true` in 2.x). If you capture the canvas with `toDataURL()`, render a frame first in the same tick.
 
-**Camera persistence.** The camera position is saved to `localStorage` and restored on load, so a returning user's saved camera can override `initialCameraPosition`. Use `sceneManager.clearCamera()` to reset.
-
 **Gradient and highlight colors.** The bottom-to-top brightness gradient is back (it briefly disappeared in early alphas), implemented as a grayscale vertex-color multiplier. It applies to line rendering by default and stays off for tubes and single-layer mode, matching 2.x. `topLayerColor` and `lastSegmentColor` work again as overlay draws; set them to `undefined` to turn them off.
 
 **Model placement.** 2.x re-centered the geometry on the build volume. 3.0 keeps the model at its real G-code coordinates and aims the orbit controls at the volume center instead, so the exact framing differs from 2.x.
 
 **Parser correctness.** Retracting arc moves are now classified as travel, non-moving `G0`/`G1` commands are skipped, arc Z interpolation was fixed, and non-finite coordinates are rejected at the parser boundary. Non-planar files no longer throw: the job sets `isPlanar` to `false`, disables layer indexing, and logs a warning.
+
+## Camera persistence is up to the app
+
+> **3.0 alpha change:** Implemented in [PR #547](https://github.com/xyz-tools/gcode-preview/pull/547), currently awaiting merge.
+
+Like 2.x, gcode-preview 3.0 never reads or writes `localStorage`. The camera always starts at `initialCameraPosition`. Earlier 3.0 alphas restored a saved camera on construction and had `sceneManager.saveCamera()`, `loadCamera()` and `clearCamera()`. All of that is removed. The automatic restore made the constructor throw when storage was blocked ([#542](https://github.com/xyz-tools/gcode-preview/issues/542)) or held malformed JSON ([#543](https://github.com/xyz-tools/gcode-preview/issues/543)), and a stale saved camera could override `initialCameraPosition`.
+
+If you're coming from 2.x, nothing changes. If you called these methods on an alpha, persist the camera in your app instead. Wrap storage access in `try/catch`, because even reading `localStorage` throws when site data is blocked, and validate what you read back:
+
+```js
+const KEY = 'my-app:camera';
+
+function saveCamera({ camera, controls }) {
+  try {
+    localStorage.setItem(KEY, JSON.stringify({
+      position: camera.position.toArray(),
+      target: controls.target.toArray()
+    }));
+  } catch {}
+}
+
+function restoreCamera({ camera, controls }) {
+  try {
+    const { position, target } = JSON.parse(localStorage.getItem(KEY)) ?? {};
+    const ok = (v) => Array.isArray(v) && v.length === 3 && v.every(Number.isFinite);
+    if (!ok(position) || !ok(target)) return;
+    camera.position.fromArray(position);
+    controls.target.fromArray(target);
+    controls.update();
+  } catch {}
+}
+
+restoreCamera(preview.sceneManager);
+window.addEventListener('pagehide', () => saveCamera(preview.sceneManager));
+```
+
+Read `sceneManager.camera` and `sceneManager.controls` when you save, not once up front. Toggling `orthographic` replaces both objects. Old alpha keys (`cameraPosition`, `cameraRotation`, `cameraZoom`, `cameraTarget`) are ignored now, so you can remove them.
 
 ## Environment requirements
 
