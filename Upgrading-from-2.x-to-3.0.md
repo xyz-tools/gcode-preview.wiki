@@ -175,7 +175,7 @@ A few differences will show up on screen or in integrations even when your code 
 
 ## Camera persistence is up to the app
 
-> **3.0 alpha change:** Implemented in [PR #547](https://github.com/xyz-tools/gcode-preview/pull/547), currently awaiting merge.
+> **3.0 alpha change:** Implemented in [PR #547](https://github.com/xyz-tools/gcode-preview/pull/547).
 
 Like 2.x, gcode-preview 3.0 never reads or writes `localStorage`. The camera always starts at `initialCameraPosition`. Earlier 3.0 alphas restored a saved camera on construction and had `sceneManager.saveCamera()`, `loadCamera()` and `clearCamera()`. All of that is removed. The automatic restore made the constructor throw when storage was blocked ([#542](https://github.com/xyz-tools/gcode-preview/issues/542)) or held malformed JSON ([#543](https://github.com/xyz-tools/gcode-preview/issues/543)), and a stale saved camera could override `initialCameraPosition`.
 
