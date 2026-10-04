@@ -22,6 +22,7 @@ Each item links to the section that shows how to migrate.
 - Alpha only: `saveCamera()`, `loadCamera()` and `clearCamera()` are removed, and the camera is no longer persisted → [Camera persistence is up to the app](#camera-persistence-is-up-to-the-app)
 - The model is no longer re-centered on the build volume → [Rendering behavior to be aware of](#rendering-behavior-to-be-aware-of)
 - three.js r166 through r185 is required (was r159) → [Environment requirements](#environment-requirements)
+- TypeScript `moduleResolution: "node"` (`node10`) is no longer supported → [Environment requirements](#environment-requirements)
 - Low-level geometry methods like `renderLayer` and `addLineSegment` are no longer public → [Removed methods](#removed-methods-if-you-were-reaching-deep)
 
 ## The big picture
@@ -213,6 +214,10 @@ Read `sceneManager.camera` and `sceneManager.controls` when you save, not once u
 ## Environment requirements
 
 three.js support moved from `^0.159.0` to `>=0.166.0 <0.186.0` (r166 through r185). `lil-gui` is no longer used at all, and Node 22 is supported.
+
+> **TypeScript 6 change:** Part of [PR #548](https://github.com/xyz-tools/gcode-preview/pull/548), currently awaiting merge.
+
+TypeScript projects should use `moduleResolution: "bundler"` (frontend apps) or `"node16"`/`"nodenext"` (Node). Legacy `moduleResolution: "node"` (`node10`) still resolves the package root through its `types` field, but it is no longer tested or supported: TypeScript 6 deprecates it and TypeScript 7 removes it. If your `tsconfig.json` still has `"moduleResolution": "node"`, switching to `"bundler"` is usually all a bundled app needs.
 
 ## Migrating from UMD to ESM
 
